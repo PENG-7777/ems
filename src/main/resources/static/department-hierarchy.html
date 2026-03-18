@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>部门层级管理 - 企业员工信息管理系统</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="./css/department-hierarchy.css">
+</head>
+<body>
+<div class="app-container">
+    <!-- 侧边栏 -->
+    <aside class="sidebar">
+        <div id="sidebar-container"></div>
+    </aside>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+        <!-- 顶部导航 -->
+        <header class="top-nav">
+            <div class="user-info">
+                <span id="username-display" class="username">管理员</span>
+                <button id="logout-btn" class="btn btn-secondary">
+                    <i class="fas fa-sign-out-alt"></i> 退出登录
+                </button>
+            </div>
+        </header>
+
+        <!-- 页面内容 -->
+        <div class="page-content">
+            <div class="page-header">
+                <h2><i class="fas fa-sitemap"></i> 部门层级管理</h2>
+            </div>
+
+            <!-- 操作区域 -->
+            <div class="filter-card">
+                <div class="action-buttons">
+                    <button id="refresh-btn" class="btn btn-primary">
+                        <i class="fas fa-sync"></i> 刷新
+                    </button>
+                    <button id="add-hierarchy-btn" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> 添加层级关系
+                    </button>
+                </div>
+            </div>
+
+            <!-- 部门层级树 -->
+            <div class="table-container">
+                <div class="tree-header">
+                    <h3><i class="fas fa-project-diagram"></i> 部门层级结构</h3>
+                </div>
+                <div class="tree-container">
+                    <div id="department-tree" class="department-tree">
+                        <!-- 部门层级树将在这里渲染 -->
+                        <div class="loading-container">
+                            <div class="spinner"></div>
+                            <p>加载部门层级数据中...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- 添加/编辑层级关系模态框 -->
+<div id="hierarchy-modal" class="modal hidden">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 id="hierarchy-modal-title">添加部门层级关系</h2>
+            <button class="modal-close" id="hierarchy-modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="hierarchy-id">
+            <div class="form-group">
+                <label for="child-dept-select" style="color: red;">*</label>
+                <label for="child-dept-select">子部门</label>
+                <select id="child-dept-select" class="form-control" required>
+                    <option value="">请选择子部门</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="parent-dept-select">父部门</label>
+                <select id="parent-dept-select" class="form-control">
+                    <option value="">请选择父部门（留空表示顶级部门）</option>
+                </select>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button id="hierarchy-modal-cancel" class="btn btn-secondary">取消</button>
+            <button id="hierarchy-modal-save" class="btn btn-primary">保存</button>
+        </div>
+    </div>
+</div>
+
+<!-- 消息提示框 -->
+<div id="message" class="message"></div>
+
+<!-- 引入JS文件 -->
+<script src="./js/common.js"></script>
+<script src="./js/department-hierarchy.js"></script>
+</body>
+<script>
+    // 动态加载侧边栏
+    fetch('./components/sidebar.html')
+        .then(response => response.text())
+        .then(html => {
+            document.getElementById('sidebar-container').innerHTML = html;
+            // 激活当前菜单
+            const activeItem = document.querySelector('.nav-item[data-page="department-hierarchy.html"]');
+            if (activeItem) activeItem.classList.add('active');
+        })
+        .catch(error => {
+            console.error('侧边栏加载失败:', error);
+            document.getElementById('sidebar-container').innerHTML = `
+                <div style="padding: 20px; color: #dc3545;">侧边栏加载失败</div>
+            `;
+        });
+</script>
+</html>

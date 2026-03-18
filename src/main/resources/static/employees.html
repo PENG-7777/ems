@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>员工管理 - 企业员工信息管理系统</title>
+    <!-- 仅保留公共样式，移除不存在的专属样式 -->
+    <link rel="stylesheet" href="./css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- 内联补充员工页面基础样式（替代缺失的employees.css） -->
+    <style>
+        /* 员工管理页面基础样式 */
+        .page-content {
+            padding: 20px;
+        }
+        .page-header {
+            margin-bottom: 20px;
+        }
+        .page-header h2 {
+            color: #333;
+            font-size: 24px;
+            margin: 0;
+        }
+        .filter-card {
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .filter-row {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .form-group label {
+            font-weight: 500;
+            color: #666;
+        }
+        .form-group input, .form-group select {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            min-width: 180px;
+        }
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .btn-primary {
+            background: #0d6efd;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #0b5ed7;
+        }
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        .btn-secondary:hover {
+            background: #5c636a;
+        }
+        .table-container {
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .data-table th, .data-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        .data-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+        }
+        .data-table tr:hover {
+            background: #f8f9fa;
+        }
+        .action-btn {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 5px;
+        }
+        .action-btn.edit {
+            background: #ffc107;
+            color: white;
+        }
+        .action-btn.delete {
+            background: #dc3545;
+            color: white;
+        }
+        .pagination-container {
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        .pagination {
+            display: flex;
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            gap: 5px;
+        }
+        .page-item {
+            margin: 0 2px;
+        }
+        .page-link {
+            display: block;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            color: #0d6efd;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .page-item.active .page-link {
+            background: #0d6efd;
+            color: white;
+            border-color: #0d6efd;
+        }
+        .page-item.disabled .page-link {
+            color: #6c757d;
+            cursor: not-allowed;
+            background: #f8f9fa;
+        }
+        /* 模态框样式 */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .modal.hidden {
+            display: none;
+        }
+        .modal-content {
+            background: white;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.2);
+        }
+        .modal-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .modal-header h2 {
+            margin: 0;
+            font-size: 18px;
+        }
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: #666;
+        }
+        .modal-body {
+            padding: 20px;
+        }
+        .modal-footer {
+            padding: 15px 20px;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+        .form-row {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        .status {
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .status-active {
+            background: #d1e7dd;
+            color: #0f5132;
+        }
+        .status-inactive {
+            background: #f8d7da;
+            color: #842029;
+        }
+        .status-probation {
+            background: #fff3cd;
+            color: #664d03;
+        }
+        .loading-row td {
+            text-align: center;
+            padding: 40px 0 !important;
+        }
+        .spinner {
+            width: 40px;
+            height: 40px;
+            margin: 0 auto;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #0d6efd;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .message {
+            padding: 10px 15px;
+            border-radius: 4px;
+            margin: 15px 0;
+            display: block;
+        }
+        .message.success {
+            background: #d1e7dd;
+            color: #0f5132;
+        }
+        .message.error {
+            background: #f8d7da;
+            color: #842029;
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <!-- 侧边栏导航 -->
+    <aside class="sidebar">
+        <div id="sidebar-container"></div>
+    </aside>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+        <!-- 顶部导航栏 -->
+        <header class="top-nav">
+            <div class="user-info">
+                <span id="username-display" class="username"></span>
+                <button id="logout-btn" class="btn btn-secondary"><i class="fas fa-sign-out-alt me-1"></i>退出登录</button>
+            </div>
+        </header>
+
+        <!-- 页面内容 -->
+        <div class="page-content">
+            <div class="page-header">
+                <h2><i class="fas fa-users me-2"></i>员工管理</h2>
+            </div>
+
+            <!-- 筛选和操作区 -->
+            <div class="filter-card">
+                <div class="action-buttons">
+                    <button id="add-emp-btn" class="btn btn-primary"><i class="fas fa-plus me-1"></i>添加员工</button>
+                    <button id="batch-delete-btn" class="btn btn-secondary" disabled><i class="fas fa-trash me-1"></i>批量删除</button>
+                    <button id="export-emp-btn" class="btn btn-primary"><i class="fas fa-download me-1"></i>导出数据</button>
+                </div>
+
+                <div class="filter-row">
+                    <div class="form-group">
+                        <label for="emp-name-search">员工姓名</label>
+                        <input type="text" id="emp-name-search" placeholder="请输入员工姓名查询">
+                    </div>
+                    <div class="form-group">
+                        <label for="emp-status-filter">员工状态</label>
+                        <select id="emp-status-filter">
+                            <option value="">全部状态</option>
+                            <option value="在职">在职</option>
+                            <option value="离职">离职</option>
+                            <option value="试用期">试用期</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="display: flex; align-items: flex-end;">
+                        <button id="search-btn" class="btn btn-primary"><i class="fas fa-search me-1"></i>查询</button>
+                        <button id="reset-btn" class="btn btn-secondary" style="margin-left: 10px;"><i class="fas fa-refresh me-1"></i>重置</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 员工表格 -->
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                    <tr>
+                        <th><input type="checkbox" id="select-all"></th>
+                        <th>员工ID</th>
+                        <th>员工姓名</th>
+                        <th>性别</th>
+                        <th>出生日期</th>
+                        <th>联系电话</th>
+                        <th>所属部门</th>
+                        <th>职位</th>
+                        <th>入职日期</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                    </thead>
+                    <tbody id="employees-table-body">
+                    <!-- 加载占位符 -->
+                    <tr class="loading-row">
+                        <td colspan="11" style="text-align: center; padding: 40px 0;">
+                            <div class="spinner"></div>
+                            <p class="loading-text">加载员工数据中...</p>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 分页控件 -->
+            <div class="pagination-container">
+                <ul class="pagination" id="pagination">
+                    <!-- 分页内容由JS动态生成 -->
+                </ul>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- 员工模态框 -->
+<div id="emp-modal" class="modal hidden">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 id="emp-modal-title">添加员工</h2>
+            <button class="modal-close" id="emp-modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="emp-form">
+                <input type="hidden" id="emp-id">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="emp-name" class="required">员工姓名 <span style="color: red;">*</span></label>
+                        <input type="text" id="emp-name" required placeholder="请输入员工姓名">
+                    </div>
+                    <div class="form-group">
+                        <label for="emp-gender">性别</label>
+                        <select id="emp-gender">
+                            <option value="">请选择</option>
+                            <option value="男">男</option>
+                            <option value="女">女</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="emp-birthdate">出生日期</label>
+                        <input type="date" id="emp-birthdate">
+                    </div>
+                    <div class="form-group">
+                        <label for="emp-idcard">身份证号</label>
+                        <input type="text" id="emp-idcard" placeholder="请输入身份证号">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="emp-phone" class="required">联系电话 <span style="color: red;">*</span></label>
+                        <input type="tel" id="emp-phone" required placeholder="请输入联系电话">
+                    </div>
+                    <div class="form-group">
+                        <label for="emp-email">电子邮箱</label>
+                        <input type="email" id="emp-email" placeholder="请输入电子邮箱">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="emp-dept">所属部门</label>
+                        <select id="emp-dept">
+                            <option value="">请选择部门</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="emp-position">职位</label>
+                        <select id="emp-position">
+                            <option value="">请选择职位</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="emp-hiredate" class="required">入职日期 <span style="color: red;">*</span></label>
+                        <input type="date" id="emp-hiredate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="emp-leavedate">离职日期</label>
+                        <input type="date" id="emp-leavedate">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="emp-status" class="required">员工状态 <span style="color: red;">*</span></label>
+                        <select id="emp-status" required>
+                            <option value="">请选择状态</option>
+                            <option value="在职">在职</option>
+                            <option value="离职">离职</option>
+                            <option value="试用期">试用期</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="emp-address">联系地址</label>
+                        <input type="text" id="emp-address" placeholder="请输入联系地址">
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button id="emp-modal-cancel" class="btn btn-secondary">取消</button>
+            <button id="emp-modal-save" class="btn btn-primary">保存</button>
+        </div>
+    </div>
+</div>
+
+<!-- 提示消息容器 -->
+<div id="message" class="message"></div>
+
+<!-- 引入公共脚本 -->
+<script src="./js/common.js"></script>
+<!-- 引入页面脚本 -->
+<script src="./js/employees.js"></script>
+<!-- 加载侧边栏 -->
+<script>
+    // 动态加载侧边栏（兼容加载失败场景）
+    fetch('./components/sidebar.html')
+        .then(response => {
+            if (!response.ok) throw new Error('侧边栏加载失败');
+            return response.text();
+        })
+        .then(html => {
+            document.getElementById('sidebar-container').innerHTML = html;
+            // 激活当前菜单
+            const activeItem = document.querySelector('.nav-item[data-page="employees.html"]');
+            if (activeItem) activeItem.classList.add('active');
+        })
+        .catch(error => {
+            console.error('侧边栏加载失败:', error);
+            document.getElementById('sidebar-container').innerHTML = `
+                <div style="padding: 20px; color: #dc3545;">侧边栏加载失败</div>
+            `;
+        });
+</script>
+</body>
+</html>

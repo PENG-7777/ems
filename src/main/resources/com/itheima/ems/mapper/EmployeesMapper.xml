@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.itheima.ems.mapper.EmployeesMapper">
+
+    <!-- 模糊查询员工（分页） -->
+    <select id="selectEmpByCondition" resultType="com.itheima.ems.entity.Employees">
+        SELECT * FROM employees
+        <where>
+            <if test="empName != null and empName != ''">
+                AND emp_name LIKE CONCAT('%', #{empName}, '%')
+            </if>
+            <if test="empStatus != null and empStatus != ''">
+                AND emp_status = #{empStatus}
+            </if>
+        </where>
+        ORDER BY create_time DESC
+    </select>
+
+</mapper>

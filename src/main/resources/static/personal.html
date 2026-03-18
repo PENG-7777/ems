@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人信息 - 企业员工信息管理系统</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* 全局样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft Yahei", "PingFang SC", sans-serif;
+        }
+
+        .app-container {
+            display: flex;
+            height: 100vh;
+            background-color: #f5f7fa;
+        }
+
+        /* 侧边栏（仅保留指定内容） */
+        .sidebar {
+            width: 200px;
+            background: linear-gradient(180deg, #2c3e50 0%, #1a2530 100%);
+            color: white;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 系统标题 */
+        .sidebar-header {
+            padding: 20px;
+            font-size: 18px;
+            font-weight: 600;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+        }
+
+        /* 员工界面导航项 */
+        .nav-item {
+            padding: 14px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-left: 3px solid #0d6efd;
+            background: rgba(13, 110, 253, 0.2);
+            margin-top: 20px;
+        }
+
+        .nav-item i {
+            font-size: 16px;
+            width: 20px;
+            text-align: center;
+        }
+
+        /* 主内容区 */
+        .main-content {
+            flex: 1;
+            overflow: auto;
+            padding: 25px;
+        }
+
+        /* 顶部导航 */
+        .top-nav {
+            padding: 15px 20px;
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            border-radius: 8px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .username {
+            color: #333;
+            font-weight: 500;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5c636a;
+        }
+
+        /* 个人信息卡片 */
+        .personal-card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+            padding: 30px;
+            margin-bottom: 25px;
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #f1f3f5;
+        }
+
+        /* 信息表单 */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .info-label {
+            font-size: 14px;
+            color: #6c757d;
+            font-weight: 500;
+        }
+
+        .info-value {
+            font-size: 16px;
+            color: #2c3e50;
+            font-weight: 500;
+        }
+
+        /* 数据卡片组 */
+        .data-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .data-card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+            padding: 20px;
+            transition: transform 0.3s ease;
+        }
+
+        .data-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        .data-card h3 {
+            font-size: 16px;
+            color: #6c757d;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .data-card .value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .data-card .desc {
+            font-size: 12px;
+            color: #999;
+        }
+
+        /* 加载状态 */
+        .loading {
+            color: #6c757d;
+            font-style: italic;
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 60px;
+            }
+            .sidebar-header span, .nav-item span {
+                display: none;
+            }
+            .nav-item {
+                justify-content: center;
+                padding: 14px 0;
+            }
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <!-- 侧边栏（静态内容，仅保留指定文字） -->
+    <aside class="sidebar">
+        <!-- 系统标题 -->
+        <div class="sidebar-header">企业员工信息管理系统</div>
+        <!-- 员工界面导航项 -->
+        <div class="nav-item">
+            <i class="fas fa-user"></i> <span>员工界面</span>
+        </div>
+    </aside>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+        <!-- 顶部导航 -->
+        <div class="top-nav">
+            <div class="page-title"><i class="fas fa-user me-1"></i> 个人信息中心</div>
+            <div class="user-info">
+                <span id="username-display" class="username"></span>
+                <button id="logout-btn" class="btn btn-secondary">
+                    <i class="fas fa-sign-out-alt"></i> 退出登录
+                </button>
+            </div>
+        </div>
+
+        <!-- 个人基本信息 -->
+        <div class="personal-card">
+            <div class="card-title"><i class="fas fa-id-card"></i> 基本信息</div>
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="info-label">员工ID</span>
+                    <span class="info-value" id="emp-id">13</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">姓名</span>
+                    <span class="info-value" id="emp-name">杨五</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">所属部门</span>
+                    <span class="info-value" id="emp-dept">研发部</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">入职时间</span>
+                    <span class="info-value" id="emp-join-date">2018-05-20</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">联系电话</span>
+                    <span class="info-value" id="emp-phone">13800138013</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">邮箱</span>
+                    <span class="info-value" id="emp-email">yangwu@ems.com</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 薪资/考勤数据 -->
+        <div class="data-cards">
+            <!-- 本月薪资 -->
+            <div class="data-card">
+                <h3><i class="fas fa-money-bill-wave"></i> 本月薪资</h3>
+                <div class="value" id="monthly-salary">8050.00元</div>
+                <div class="desc">已核算，预计下月5日发放</div>
+            </div>
+
+            <!-- 本月考勤 -->
+            <div class="data-card">
+                <h3><i class="fas fa-clipboard-check"></i> 本月考勤</h3>
+                <div class="value" id="monthly-attendance">5</div>
+                <div class="desc">迟到1次 | 早退0次 | 旷工0次</div>
+            </div>
+
+            <!-- 累计出勤 -->
+            <div class="data-card">
+                <h3><i class="fas fa-calendar-check"></i> 年度出勤</h3>
+                <div class="value" id="yearly-attendance">200</div>
+                <div class="desc">截至本月累计出勤天数</div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- 引入外部JS文件 -->
+<script src="./js/personal.js"></script>
+</body>
+</html>

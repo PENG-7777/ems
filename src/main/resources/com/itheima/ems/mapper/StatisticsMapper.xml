@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.itheima.ems.mapper.StatisticsMapper">
+
+    <!-- 部门统计数据基础查询 -->
+    <sql id="deptStatisticSql">
+        SELECT
+            d.dept_id,
+            d.dept_name,
+            COUNT(e.emp_id) AS emp_count,
+            SUM(CASE WHEN e.gender = '男' THEN 1 ELSE 0 END) AS male_count,
+            SUM(CASE WHEN e.gender = '女' THEN 1 ELSE 0 END) AS female_count,
+            SUM(CASE WHEN e.gender NOT IN ('男', '女') THEN 1 ELSE 0 END) AS other_gender_count
+        FROM departments d
+                 LEFT JOIN employees e ON d.dept_id = e.dept_id AND e.emp_status = '在职'
+    </sql>
+
+    <!-- 分页查询各部门统计数据 -->
+    <select id="selectDepartmentStatistics" resultType="com.itheima.ems.dto.DepartmentStatisticsDTO">
+        <include refid="deptStatisticSql"/>
+        GROUP BY d.dept_id, d.dept_name
+    </select>
+
+    <!-- 查询指定部门的性别比例 -->
+    <select id="selectGenderRatioByDeptId" resultType="com.itheima.ems.dto.DepartmentStatisticsDTO">
+        <include refid="deptStatisticSql"/>
+        WHERE d.dept_id = #{deptId}
+        GROUP BY d.dept_id, d.dept_name
+    </select>
+
+    <!-- 查询指定部门指定时间段的出勤率 -->
+    <select id="selectAttendanceRate" resultType="java.math.BigDecimal">
+        SELECT
+            CASE WHEN COUNT(DISTINCT a.att_date) = 0 THEN 1
+                 ELSE
+                     (COUNT(CASE WHEN a.att_status = '正常' THEN 1 END) * 1.0
+                         / COUNT(DISTINCT a.att_date))
+                END AS attendance_rate
+        FROM attendances a
+                 LEFT JOIN employees e ON a.emp_id = e.emp_id
+        WHERE e.dept_id = #{deptId}
+          AND a.att_date BETWEEN #{startDate} AND #{endDate}
+    </select>
+
+    <!-- 查询所有部门的统计数据 -->
+    <select id="selectAllDepartmentStatistics" resultType="com.itheima.ems.dto.DepartmentStatisticsDTO">
+        <include refid="deptStatisticSql"/>
+        GROUP BY d.dept_id, d.dept_name
+    </select>
+
+    <!-- 查询各部门综合统计数据（员工总数、平均出勤率、平均薪资） -->
+    <select id="selectDepartmentOverviewStatistics" resultType="com.itheima.ems.dto.DepartmentStatisticsDTO">
+        SELECT
+            d.dept_id,
+            d.dept_name,
+            COUNT(e.emp_id) as emp_count,
+            COALESCE(AVG(s.real_salary), 0) as avg_salary,
+            COALESCE(AVG(att.attendance_rate), 1.0) as attendance_rate
+        FROM departments d
+                 LEFT JOIN employees e ON d.dept_id = e.dept_id AND e.emp_status = '在职'
+                 LEFT JOIN (
+            SELECT
+                emp_id,
+                AVG(real_salary) as real_salary
+            FROM salaries
+            GROUP BY emp_id
+        ) s ON e.emp_id = s.emp_id
+                 LEFT JOIN (
+            SELECT
+                e.dept_id,
+                e.emp_id,
+                CASE
+                    WHEN COUNT(DISTINCT a.att_date) = 0 THEN 1.0
+                    ELSE (COUNT(CASE WHEN a.att_status = '正常' THEN 1 END) * 1.0 / COUNT(DISTINCT a.att_date))
+                    END AS attendance_rate
+            FROM employees e
+                     LEFT JOIN attendances a ON e.emp_id = a.emp_id
+            WHERE e.emp_status = '在职'
+            GROUP BY e.dept_id, e.emp_id
+        ) att ON d.dept_id = att.dept_id AND e.emp_id = att.emp_id
+        GROUP BY d.dept_id, d.dept_name
+    </select>
+</mapper>

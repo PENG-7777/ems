@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 对应SalariesMapper接口的命名空间 -->
+<mapper namespace="com.itheima.ems.mapper.SalariesMapper">
+
+    <!-- 1. 按员工ID和月份查询薪资记录（关联employees表获取员工姓名） -->
+    <select id="selectByEmpIdAndMonth" resultType="com.itheima.ems.entity.Salaries">
+        SELECT
+            s.salary_id AS id,          -- 映射实体类id字段（薪资表主键是salary_id）
+            s.emp_id,
+            s.basic_salary,            -- 基本工资（匹配建表字段）
+            s.performance_salary,      -- 绩效工资（新增字段）
+            s.bonus,
+            s.deduction,
+            s.real_salary,             -- 实发工资（计算字段）
+            s.salary_month,
+            s.create_time,
+            IFNULL(e.emp_name, '未知员工') AS empName  -- 员工姓名（关联员工表）
+        FROM salaries s
+                 LEFT JOIN employees e ON s.emp_id = e.emp_id  -- 正确关联条件（匹配员工表主键emp_id）
+        WHERE s.emp_id = #{empId} AND s.salary_month = #{salaryMonth}
+    </select>
+
+    <!-- 2. 分页查询薪资（按员工ID筛选，关联employees表获取员工姓名） -->
+    <select id="selectSalaryByEmpId" resultType="com.itheima.ems.entity.Salaries">
+        SELECT
+        s.salary_id AS id,
+        s.emp_id,
+        s.basic_salary,
+        s.performance_salary,
+        s.bonus,
+        s.deduction,
+        s.real_salary,
+        s.salary_month,
+        s.create_time,
+        IFNULL(e.emp_name, '未知员工') AS empName
+        FROM salaries s
+        LEFT JOIN employees e ON s.emp_id = e.emp_id
+        <where>
+            <if test="empId != null and empId > 0">
+                s.emp_id = #{empId}  -- 去掉多余AND，where标签自动处理条件拼接
+            </if>
+        </where>
+        ORDER BY s.salary_month DESC, s.create_time DESC
+    </select>
+
+</mapper>

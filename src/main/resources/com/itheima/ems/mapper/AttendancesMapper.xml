@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 对应AttendancesMapper接口的命名空间 -->
+<mapper namespace="com.itheima.ems.mapper.AttendancesMapper">
+
+    <!-- 定义通用结果映射（包含关联的员工姓名） -->
+    <resultMap id="AttendanceResultMap" type="com.itheima.ems.entity.Attendances">
+        <id column="att_id" property="attId"/>
+        <result column="emp_id" property="empId"/>
+        <result column="emp_name" property="empName"/> <!-- 映射员工姓名 -->
+        <result column="att_date" property="attDate"/>
+        <result column="att_status" property="attStatus"/>
+        <result column="check_in_time" property="checkInTime"/>
+        <result column="check_out_time" property="checkOutTime"/>
+        <result column="remark" property="remark"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <!-- 按员工ID和日期查询考勤记录（仅校验唯一性，无需员工姓名） -->
+    <select id="selectByEmpIdAndDate" resultType="com.itheima.ems.entity.Attendances">
+        SELECT * FROM attendances
+        WHERE emp_id = #{empId} AND att_date = #{attDate}
+    </select>
+
+    <!-- 分页+条件查询考勤记录（关联员工表查询姓名） -->
+    <select id="selectAttByCondition" resultMap="AttendanceResultMap">
+        SELECT a.*, e.emp_name
+        FROM attendances a
+        LEFT JOIN employees e ON a.emp_id = e.emp_id
+        <where>
+            <if test="empId != null">
+                AND a.emp_id = #{empId}
+            </if>
+            <if test="attStatus != null and attStatus != ''">
+                AND a.att_status = #{attStatus}
+            </if>
+        </where>
+        ORDER BY a.att_date DESC, a.create_time DESC
+    </select>
+
+</mapper>

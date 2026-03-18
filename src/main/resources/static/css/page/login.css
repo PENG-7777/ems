@@ -1,0 +1,142 @@
+.login-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background-color: #f5f5f5; /* 浅灰背景 */
+}
+
+.form-wrapper {
+    width: 100%;
+    max-width: 400px;
+    padding: 30px;
+    background-color: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15); /* 加深阴影更大气 */
+}
+
+.system-title {
+    text-align: center;
+    font-size: 24px;
+    font-weight: 700;
+    color: #333333; /* 灰黑色标题 */
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.form-header {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+#form-title {
+    margin-bottom: 15px;
+    color: #222222; /* 深灰标题 */
+    font-weight: 600;
+}
+
+.toggle-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 5px;
+}
+
+.toggle-buttons button {
+    flex: 1;
+    padding: 10px 0;
+    border: 1px solid #dcdcdc;
+    border-radius: 4px;
+    background-color: #f8f8f8;
+    color: #555555;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.toggle-buttons button.active {
+    background-color: #333333; /* 灰黑色激活态 */
+    color: white;
+    border-color: #333333;
+}
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+/* 核心修改：标签和输入框同行显示 */
+.form-group {
+    display: flex;
+    align-items: center; /* 垂直居中对齐 */
+    gap: 10px; /* 标签和输入框间距 */
+}
+
+.form-group label {
+    color: #444444;
+    font-size: 14px;
+    font-weight: 500;
+    width: 80px; /* 固定标签宽度，保证对齐 */
+    flex-shrink: 0; /* 标签不收缩 */
+    text-align: right; /* 标签右对齐，更美观 */
+}
+
+.form-group input,
+.form-group select {
+    flex: 1; /* 输入框占满剩余宽度 */
+    padding: 10px 12px;
+    border: 1px solid #dcdcdc;
+    border-radius: 4px;
+    font-size: 14px;
+    color: #333333;
+    background-color: #fcfcfc;
+    transition: border-color 0.3s ease;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: #333333;
+}
+
+.submit-btn {
+    width: 100%;
+    padding: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    border: none;
+    border-radius: 4px;
+    background-color: #333333; /* 灰黑色按钮 */
+    color: white;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    margin-top: 8px;
+}
+
+.submit-btn:hover {
+    background-color: #222222; /* 加深hover效果 */
+}
+
+.hidden {
+    display: none;
+}
+
+.message {
+    margin-top: 15px;
+    text-align: center;
+    color: #ff4d4f;
+    font-size: 14px;
+}
+
+/* 移动端适配：小屏幕下恢复列布局，避免挤在一起 */
+@media (max-width: 400px) {
+    .form-group {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+    }
+    .form-group label {
+        width: auto;
+        text-align: left;
+    }
+}
